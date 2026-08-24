@@ -1,0 +1,32 @@
+# PORTFOLIO SNIPPET: Multi-stage GitLab CI/CD pipeline for Java + Docker + Terraform
+#
+# Demonstrates:
+# - Full deployment pipeline: test → version → package → build → push → deploy → bump
+# - Modular pipeline structure (each stage in its own included YAML file)
+# - Terraform-based infrastructure deployment (ECS Fargate)
+# - Manual deployment gate (DEPLOY_TO_DEV variable toggle)
+# - Artifact versioning and Docker image tagging
+
+stages:
+  - java_test       # Run JUnit/integration tests
+  - versioning      # Determine next semantic version
+  - package         # Maven package (JAR)
+  - build           # Docker image build
+  - push            # Push to Artifactory registry
+  - deploy          # Terraform plan + apply (ECS Fargate)
+  - bump            # Commit version bump back to repo
+
+include:
+  - /pipeline/java_test/java_test.yml
+  - /pipeline/version/version.yml
+  - /pipeline/package/package.yml
+  - /pipeline/build/build.yml
+  - /pipeline/push/push_to_artifactory.yml
+  - /pipeline/aws_deploy/aws_deploy.yml
+  - /pipeline/bump/version_bump.yml
+
+variables:
+  DEPLOY_TO_DEV:
+    value: "false"
+    options: ["true", "false"]
+    description: "If true, force a deployment to the dev instance."
